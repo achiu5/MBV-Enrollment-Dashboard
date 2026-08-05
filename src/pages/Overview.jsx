@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Card, Stat, Empty, fmtNum, fmtMoney, pct } from '../components/ui.jsx'
+import { Card, Stat, Empty, PURPLE_RAMP, fmtNum, fmtMoney, pct } from '../components/ui.jsx'
 import { TrendLines, RankedBars, SharePie } from '../components/charts.jsx'
 import { kpis, groupBy, monthlySeries, monthsIn, pivot, BONUS_TYPES } from '../lib/data.js'
 
@@ -29,9 +29,12 @@ export default function Overview({ data }) {
 
   const bonus = useMemo(() => {
     const valid = data.filter((r) => r.valid)
-    return BONUS_TYPES.map((t) => ({
+    // Ramp step comes from the type's fixed position, not its rank, so a slice
+    // dropping to zero never recolours the others.
+    return BONUS_TYPES.map((t, i) => ({
       name: t,
       value: valid.filter((r) => r.bonusType === t).length,
+      color: PURPLE_RAMP[i % PURPLE_RAMP.length],
     })).filter((d) => d.value > 0)
   }, [data])
 

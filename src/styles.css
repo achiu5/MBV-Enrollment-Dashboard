@@ -1,31 +1,44 @@
 :root {
-  /* Accent is categorical slot 1, so chrome and charts share one blue. */
-  --accent: #2a78d6;
-  --accent-ink: #1c5cab;
-  --accent-wash: #eaf2fc;
+  /* Brand ramp: Black · Space Indigo · Dusty Grape · Pale Sky · White. */
+  --brand-black: #000505;
+  --brand-indigo: #3b3355;
+  --brand-grape: #5d5d81;
+  --brand-sky: #bfcde0;
+  --brand-white: #fefcfd;
 
-  --canvas: #f7f8fa;
-  --surface: #ffffff;
-  --border: #e5e8eb;
-  --border-strong: #d7dbe0;
+  /* Accent is categorical slot 1 — chrome and charts share one periwinkle. */
+  --accent: #6c5ce7;
+  --accent-ink: #4b3fbd;
+  --accent-wash: #eeecfd;
 
-  --text-1: #0b1524;
-  --text-2: #48546b;
-  --text-3: #6b7684;
+  /* Sidebar is the dark brand field; the content area stays light. */
+  --rail: var(--brand-indigo);
+  --rail-hover: #4a4168;
+  --rail-active: #574d78;
+  --rail-text: #c9c4de;
 
-  --good-bg: #e3f5ec;
-  --good-ink: #0f7048;
-  --bad-bg: #fdecea;
-  --bad-ink: #b3261e;
-  --warn-bg: #fdf1d6;
-  --warn-ink: #8a5a00;
+  --canvas: #f3f5f9;
+  --surface: var(--brand-white);
+  --border: #e2e6ee;
+  --border-strong: #cfd6e2;
+
+  --text-1: #191430;
+  --text-2: #4c4a68;
+  --text-3: var(--brand-grape);
+
+  --good-bg: #e2f5ec;
+  --good-ink: #12694a;
+  --bad-bg: #fdeaea;
+  --bad-ink: #b02a2a;
+  --warn-bg: #fbf0d8;
+  --warn-ink: #8a5f10;
 
   /* One vertical rhythm: every gap between sections, cards and the header rule. */
   --gap: 16px;
 
   --r-sm: 6px;
   --r-md: 8px;
-  --shadow: 0 1px 2px rgba(11, 21, 36, 0.05);
+  --shadow: 0 1px 2px rgba(25, 20, 48, 0.05);
 }
 
 * {
@@ -78,8 +91,7 @@ select {
   top: 0;
   align-self: start;
   height: 100vh;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: var(--rail);
   padding: 16px 10px;
   display: flex;
   flex-direction: column;
@@ -101,9 +113,9 @@ select {
   height: 30px;
   border-radius: 9px;
   color: #fff;
-  background: linear-gradient(145deg, #4f93e3, var(--accent) 55%, var(--accent-ink));
+  background: linear-gradient(145deg, #8b7cf0, var(--accent) 55%, var(--accent-ink));
   box-shadow:
-    0 1px 2px rgba(11, 21, 36, 0.18),
+    0 1px 2px rgba(25, 20, 48, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
@@ -123,12 +135,12 @@ select {
   font-size: 14px;
   font-weight: 650;
   letter-spacing: -0.01em;
-  color: var(--text-1);
+  color: var(--brand-white);
 }
 
 .brand-sub {
   font-size: 11.5px;
-  color: var(--text-3);
+  color: var(--rail-text);
 }
 
 .nav-item {
@@ -140,7 +152,7 @@ select {
   border: 0;
   border-radius: var(--r-sm);
   background: none;
-  color: var(--text-2);
+  color: var(--rail-text);
   font-size: 13.5px;
   font-weight: 500;
   text-align: left;
@@ -151,22 +163,22 @@ select {
   flex: none;
   width: 16px;
   height: 16px;
-  color: var(--text-3);
+  opacity: 0.75;
 }
 
 .nav-item:hover {
-  background: var(--canvas);
-  color: var(--text-1);
+  background: var(--rail-hover);
+  color: var(--brand-white);
 }
 
 .nav-item.active {
-  background: var(--accent-wash);
-  color: var(--accent-ink);
+  background: var(--rail-active);
+  color: var(--brand-white);
   font-weight: 600;
 }
 
 .nav-item.active svg {
-  color: var(--accent);
+  opacity: 1;
 }
 
 .main {
@@ -225,12 +237,12 @@ select {
 }
 
 .filter-trigger:hover {
-  border-color: #c3c9d2;
+  border-color: var(--brand-grape);
 }
 
 .filter-trigger[aria-expanded='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(42, 120, 214, 0.14);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.18);
 }
 
 .filter-key {
@@ -272,7 +284,7 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  box-shadow: 0 10px 28px rgba(11, 21, 36, 0.13);
+  box-shadow: 0 10px 28px rgba(25, 20, 48, 0.13);
 }
 
 .filter-opt {
@@ -432,7 +444,7 @@ select {
 }
 
 .chip:hover {
-  border-color: #c3c9d2;
+  border-color: var(--brand-grape);
   color: var(--text-1);
 }
 
@@ -470,8 +482,9 @@ select {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Third column runs wider — it carries labelled figures, not just bars. */
 .grid-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr);
 }
 
 .grid-wide {
@@ -483,17 +496,20 @@ select {
 .share-compact {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(132px, 0.9fr) minmax(130px, 1.1fr);
-  align-items: center;
-  gap: 12px;
-  min-height: 174px;
+  /* Donut takes the row height; the list gets whatever width is left. */
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+  min-height: 168px;
 }
 
 .share-donut {
   position: relative;
-  justify-self: center;
-  width: min(100%, 164px);
+  justify-self: start;
+  height: 100%;
   aspect-ratio: 1;
+  /* Capped so the labels beside it keep enough width to avoid truncating. */
+  max-width: 176px;
 }
 
 .share-center {
@@ -522,28 +538,41 @@ select {
   letter-spacing: 0.06em;
 }
 
+/* Centred as one block — spreading three rows over the donut's full height
+   leaves gaps wide enough that the list stops reading as a group. */
 .share-list {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+  min-width: 0;
+}
+
+/* One line per share: label left, count then percentage right. The auto columns
+   are shared across rows, so every percentage lands on the same right edge. */
+.share-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.share-label {
+  display: flex;
+  align-items: center;
   gap: 9px;
   min-width: 0;
 }
 
-.share-row {
-  display: grid;
-  grid-template-columns: 9px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  font-size: 13px;
-}
-
 .share-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
 }
 
 .share-name {
+  font-size: 17px;
   color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -551,8 +580,13 @@ select {
 }
 
 .share-pct {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-align: right;
   color: var(--text-1);
-  font-weight: 600;
+  /* A column of figures — equal-width digits keep both edges flush. */
   font-variant-numeric: tabular-nums;
 }
 
@@ -663,7 +697,7 @@ tfoot td {
 
 .search:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(42, 120, 214, 0.14);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.18);
 }
 
 .empty {
@@ -722,7 +756,6 @@ tfoot td {
   }
 
   .share-compact {
-    grid-template-columns: minmax(150px, 190px) minmax(180px, 260px);
     justify-content: center;
   }
 }
@@ -761,18 +794,18 @@ tfoot td {
     border-top: 0;
   }
 
-  .share-compact {
-    grid-template-columns: minmax(132px, 164px) minmax(130px, 1fr);
-  }
 }
 
 @media (max-width: 480px) {
   .share-compact {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 14px;
   }
 
+  /* Stacked: the donut can no longer take its size from the row height. */
   .share-donut {
-    width: 148px;
+    justify-self: center;
+    height: auto;
+    width: 156px;
   }
 }

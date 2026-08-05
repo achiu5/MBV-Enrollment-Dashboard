@@ -26,7 +26,7 @@ import {
 } from './ui.jsx'
 
 const tick = { fontSize: 11.5, fill: TEXT_3 }
-const grid = '#eff1f4' // hairline, one shade off the surface — solid, never dashed
+const grid = '#ebe9f2' // hairline, one shade off the surface — solid, never dashed
 
 // Gutter reserved for the y labels; the plot — and every mark — begins after it.
 const Y_GUTTER = 32
@@ -76,7 +76,7 @@ const tip = {
   contentStyle: {
     borderRadius: 8,
     border: `1px solid ${BORDER}`,
-    boxShadow: '0 8px 24px rgba(11,21,36,.12)',
+    boxShadow: '0 8px 24px rgba(25,20,48,.12)',
     fontSize: 12.5,
     padding: '8px 10px',
   },
@@ -177,7 +177,7 @@ export function RankedBars({ data, dataKey = 'valid', labelWidth = 92 }) {
           axisLine={false}
           width={labelWidth}
         />
-        <Tooltip {...tip} cursor={{ fill: 'rgba(11,21,36,.04)' }} />
+        <Tooltip {...tip} cursor={{ fill: 'rgba(25,20,48,.04)' }} />
         <Bar
           dataKey={dataKey}
           name="Valid"
@@ -221,7 +221,7 @@ export function ValidSplitBars({ data, xKey = 'name', height = 250 }) {
           axisLine={{ stroke: BORDER }}
           dy={4}
         />
-          <Tooltip {...tip} cursor={{ fill: 'rgba(11,21,36,.04)' }} />
+          <Tooltip {...tip} cursor={{ fill: 'rgba(25,20,48,.04)' }} />
           <Bar
             dataKey="Valid"
             fill={SERIES[0]}
@@ -269,7 +269,7 @@ export function SharePie({ data, total }) {
               isAnimationActive={false}
             >
               {data.map((d, i) => (
-                <Cell key={d.name} fill={SERIES[i % SERIES.length]} />
+                <Cell key={d.name} fill={d.color ?? SERIES[i % SERIES.length]} />
               ))}
             </Pie>
             <Tooltip
@@ -287,11 +287,15 @@ export function SharePie({ data, total }) {
       <div className="share-list">
         {data.map((d, i) => (
           <div key={d.name} className="share-row">
-            <span
-              className="share-dot"
-              style={{ background: SERIES[i % SERIES.length] }}
-            />
-            <span className="share-name">{d.name}</span>
+            {/* Dot and word share a flex line so they centre on each other, not
+                on a row whose height comes from the larger percentage. */}
+            <span className="share-label">
+              <span
+                className="share-dot"
+                style={{ background: d.color ?? SERIES[i % SERIES.length] }}
+              />
+              <span className="share-name">{d.name}</span>
+            </span>
             <span className="share-pct">{pct(d.value, total)}</span>
           </div>
         ))}

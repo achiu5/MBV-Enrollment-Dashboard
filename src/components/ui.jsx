@@ -2,25 +2,40 @@ import { useEffect, useRef, useState } from 'react'
 
 /**
  * Categorical slots in fixed order — a series keeps its hue no matter how many
- * others are on screen. Validated (light surface): worst adjacent CVD ΔE 9.1,
- * normal-vision ΔE 19.6. Slots 3–5 sit under 3:1 contrast, so every chart using
- * them ships direct labels or a table view.
+ * others are on screen. Slot 1 is the brand periwinkle so chrome and charts
+ * agree; the rest are stepped away from it for separation, since the brand ramp
+ * itself is too low-chroma to encode categories.
+ *
+ * Validated (light surface): worst adjacent CVD ΔE 9.1, normal-vision ΔE 19.6.
+ * Slots 3–5 sit under 3:1 contrast, so every chart using them ships direct
+ * labels or a table view.
  */
 export const SERIES = [
-  '#2a78d6',
+  '#6c5ce7',
   '#eb6834',
   '#1baf7a',
   '#eda100',
   '#e87ba4',
   '#008300',
-  '#4a3aa7',
+  '#3f8fd6',
   '#e34948',
 ]
 
-export const TEXT_1 = '#0b1524'
-export const TEXT_3 = '#6b7684'
-export const BORDER = '#e5e8eb'
-export const NEUTRAL = '#c3c9d2'
+export const TEXT_1 = '#191430'
+export const TEXT_3 = '#5d5d81' // Dusty Grape
+export const BORDER = '#e2e6ee'
+// De-emphasis mark: Pale Sky darkened enough to read as a fill, not a tint.
+export const NEUTRAL = '#9ca6c2'
+
+/**
+ * Single-hue purple ramp for the part-to-whole split — light → dark, ending on
+ * brand Space Indigo. Steps are assigned by bonus type, never by rank, so a
+ * filtered-out slice can't repaint the survivors.
+ *
+ * Validated (light surface, ordinal): monotone lightness, adjacent ΔL clear,
+ * light end 2.33:1 vs surface, hue spread 11°.
+ */
+export const PURPLE_RAMP = ['#a99df2', '#6c5ce7', '#3b3355']
 
 export const fmtNum = (n) => Number(n || 0).toLocaleString('en-US')
 export const fmtMoney = (n) =>
