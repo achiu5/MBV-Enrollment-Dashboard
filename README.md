@@ -17,6 +17,3 @@ A dashboard for tracking Marriott Bonvoy enrollments, employee performance, vali
 - Vite
 - JavaScript
 - CSS
-
-```bash
-npm install
