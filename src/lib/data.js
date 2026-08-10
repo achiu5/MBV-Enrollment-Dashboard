@@ -78,6 +78,8 @@ const naturalSort = (a, b) =>
 export const YEARS = uniqSorted(rows.map((r) => r.year)).map(String)
 export const DEPARTMENTS = uniqSorted(rows.map((r) => r.department))
 export const EMPLOYEES = [...new Set(rows.map((r) => r.employee))].sort(naturalSort)
+export const METHODS = uniqSorted(rows.map((r) => r.method))
+export const VALIDITY = ['Valid', 'Invalid']
 export const BONUS_TYPES = uniqSorted(rows.map((r) => r.bonusType))
 // Chronological, not alphabetical — "Feb 2" must not sort before "Jan 5".
 export const WEEKS = [
@@ -96,8 +98,18 @@ export function applyFilters(data, f) {
       has(f.month, r.monthName) &&
       has(f.week, r.week) &&
       has(f.department, r.department) &&
-      has(f.employee, r.employee)
+      has(f.employee, r.employee) &&
+      has(f.method, r.method) &&
+      has(f.validity, r.valid ? 'Valid' : 'Invalid') &&
+      (!f.dateStart || r.dateKey >= f.dateStart) &&
+      (!f.dateEnd || r.dateKey <= f.dateEnd)
   )
+}
+
+export function payPeriodOf(date) {
+  const month = MONTHS[date.getMonth()]
+  const half = date.getDate() <= 15 ? '1–15' : `16–${new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()}`
+  return `${month} ${half}, ${date.getFullYear()}`
 }
 
 // Months actually covered by the data, as a contiguous min..max range. Keeps
@@ -118,7 +130,7 @@ export function kpis(data) {
     invalid: data.length - valid.length,
     earned: valid.reduce((s, r) => s + r.incentive, 0),
     pending: data
-      .filter((r) => r.paid === 'Pending')
+      .filter((r) => r.valid && r.paid === 'Pending')
       .reduce((s, r) => s + r.incentive, 0),
   }
 }

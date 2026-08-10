@@ -8,7 +8,7 @@ const TOP_N = 5
 // drawn in neutral as context rather than given a colour nobody can tell apart.
 const MAX_HUES = 8
 
-export default function Overview({ data }) {
+export default function Overview({ data, lastSync }) {
   // The Employee filter decides who is on the chart; this only narrows that
   // selection to its strongest five.
   const [topOnly, setTopOnly] = useState(false)
@@ -43,6 +43,7 @@ export default function Overview({ data }) {
     [data, months]
   )
   const colTotals = months.map((m) => summary.reduce((s, r) => s + r[m], 0))
+  const exceptions = data.filter((r) => !r.valid || !r.folio).length
 
   if (!data.length) {
     return (
@@ -56,8 +57,12 @@ export default function Overview({ data }) {
 
   return (
     <>
+      <div className="live-banner">
+        <div><span className="status-dot" /><strong>Live data</strong><span>SharePoint enrollment workbook is connected</span></div>
+        <div><span>{fmtNum(data.length)} records processed</span><span className="live-divider" /><span>Updated {lastSync}</span></div>
+      </div>
       <div className="stats">
-        <Stat label="Total signups" value={fmtNum(k.signups)} note={span} />
+        <Stat label="Total enrollments" value={fmtNum(k.signups)} note={span} />
         <Stat
           label="Valid enrollments"
           value={fmtNum(k.valid)}
@@ -76,9 +81,17 @@ export default function Overview({ data }) {
         <Stat label="Pending payments" value={fmtMoney(k.pending)} note="Awaiting payout" />
       </div>
 
+      {exceptions > 0 && (
+        <div className="exception-banner">
+          <span className="exception-icon">!</span>
+          <div><strong>{fmtNum(exceptions)} records need review</strong><span>Invalid enrollments or missing folio numbers may affect incentive eligibility.</span></div>
+          <span className="exception-label">Data quality</span>
+        </div>
+      )}
+
       <div className="grid">
         <Card
-          title="Monthly Enrollment Trend"
+          title="Monthly enrollment trend"
           meta={
             ranked.length > TOP_N && (
               <button
@@ -102,13 +115,13 @@ export default function Overview({ data }) {
       </div>
 
       <div className="grid grid-3">
-        <Card title="Top Employees" meta="Valid enrollments">
+        <Card title="Employee leaderboard" meta="Valid enrollments">
           <RankedBars data={byEmployee.slice(0, TOP_N)} />
         </Card>
-        <Card title="By Department" meta="Valid enrollments">
+        <Card title="Department comparison" meta="Valid enrollments">
           <RankedBars data={byDept} />
         </Card>
-        <Card title="Bonus Type" meta={`${fmtNum(k.valid)} valid`}>
+        <Card title="Incentive mix" meta={`${fmtNum(k.valid)} valid`}>
           <SharePie data={bonus} total={bonus.reduce((s, d) => s + d.value, 0)} />
         </Card>
       </div>

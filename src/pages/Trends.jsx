@@ -8,8 +8,14 @@ const TOP_N = 5
 // drawn in neutral as context rather than given a colour nobody can tell apart.
 const MAX_HUES = 8
 
-/** Shared by "Employee trends" and "Department trends" — same shape, different key. */
-export default function Trends({ data, dimension }) {
+/**
+ * Shared by "Employee trends" and "Department trends" — same shape, different key.
+ *
+ * `data` ignores this page's own dimension filter and feeds the ranking and the
+ * table; `trendData` honours it and feeds the trend chart. So picking a
+ * department narrows the lines without collapsing the comparison beside them.
+ */
+export default function Trends({ data, trendData = data, dimension }) {
   const byEmployee = dimension === 'employee'
   const keyFn = byEmployee ? (r) => r.employee : (r) => r.department
   const label = byEmployee ? 'Employee' : 'Department'
@@ -18,15 +24,16 @@ export default function Trends({ data, dimension }) {
   const [topOnly, setTopOnly] = useState(false)
 
   const groups = useMemo(() => groupBy(data, keyFn), [data, dimension])
-  const months = useMemo(() => monthsIn(data), [data])
+  const trendGroups = useMemo(() => groupBy(trendData, keyFn), [trendData, dimension])
+  const months = useMemo(() => monthsIn(trendData), [trendData])
 
-  const ranked = groups.map((g) => g.name)
+  const ranked = trendGroups.map((g) => g.name)
   const shown = topOnly ? ranked.slice(0, TOP_N) : ranked
   const trendKeys = shown.slice(0, MAX_HUES)
   const contextKeys = shown.slice(MAX_HUES)
   const trend = useMemo(
-    () => monthlySeries(data, shown, keyFn, months),
-    [data, shown.join('|'), months]
+    () => monthlySeries(trendData, shown, keyFn, months),
+    [trendData, shown.join('|'), months]
   )
 
   if (!data.length) {

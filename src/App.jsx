@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Select } from './components/ui.jsx'
 import {
   IconHome,
@@ -6,6 +6,11 @@ import {
   IconUsers,
   IconCalendar,
   IconList,
+  IconWallet,
+  IconAlert,
+  IconDownload,
+  IconSync,
+  IconDatabase,
 } from './components/icons.jsx'
 import {
   rows,
@@ -15,109 +20,150 @@ import {
   WEEKS,
   DEPARTMENTS,
   EMPLOYEES,
+  METHODS,
+  VALIDITY,
 } from './lib/data.js'
 import Overview from './pages/Overview.jsx'
 import Trends from './pages/Trends.jsx'
 import PeriodSummary from './pages/PeriodSummary.jsx'
 import Records from './pages/Records.jsx'
+import Incentives from './pages/Incentives.jsx'
+import Quality from './pages/Quality.jsx'
 
-// `label` is the sidebar entry; `title` is the page heading where it differs.
 const NAV = [
-  { id: 'overview', label: 'Overview', title: 'Overview Dashboard', icon: IconHome },
-  { id: 'employee', label: 'Employee Trends', icon: IconTrend },
-  { id: 'department', label: 'Department Trends', icon: IconUsers },
-  { id: 'monthly', label: 'Monthly Summary', icon: IconCalendar },
-  { id: 'weekly', label: 'Weekly Summary', icon: IconCalendar },
-  { id: 'records', label: 'Enrollment Records', icon: IconList },
+  { id: 'overview', label: 'Dashboard', title: 'Analytics dashboard', icon: IconHome },
+  { id: 'records', label: 'Enrollments', icon: IconList },
+  { id: 'incentives', label: 'Incentives', icon: IconWallet },
+  { id: 'employee', label: 'Employee leaderboard', icon: IconTrend },
+  { id: 'department', label: 'Departments', icon: IconUsers },
+  { id: 'monthly', label: 'Monthly report', icon: IconCalendar },
+  { id: 'weekly', label: 'Weekly report', icon: IconCalendar },
+  { id: 'quality', label: 'Data quality', icon: IconAlert, managerOnly: true },
 ]
 
-const EMPTY = { year: [], month: [], week: [], department: [], employee: [] }
+const EMPTY = {
+  year: [], month: [], week: [], department: [], employee: [], method: [], validity: [], dateStart: '', dateEnd: '',
+}
+
+function exportCsv(data) {
+  const headers = ['Date', 'Employee', 'Department', 'Enrollment Method', 'Folio Number', 'Guest Name', 'Bonvoy Number', 'Validity', 'Incentive', 'Payment Status', 'Notes']
+  const values = data.map((r) => [r.dateKey, r.employee, r.department, r.method, r.folio, r.guest, r.bonvoy, r.valid ? 'Valid' : 'Invalid', r.incentive, r.paid, r.notes])
+  const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`
+  const blob = new Blob([[headers, ...values].map((line) => line.map(escape).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = `marriott-enrollments-${new Date().toISOString().slice(0, 10)}.csv`
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
 
 export default function App() {
   const [page, setPage] = useState('overview')
+  const [role, setRole] = useState('Manager')
+  const [enrollmentRows, setEnrollmentRows] = useState(rows)
+  const [syncing, setSyncing] = useState(false)
+  const [lastSync, setLastSync] = useState('Today, 9:42 AM')
   const [filters, setFilters] = useState({
     ...EMPTY,
     year: YEARS.length ? [YEARS[YEARS.length - 1]] : [],
   })
 
-  const current = NAV.find((n) => n.id === page)
+  const canManage = role === 'Manager'
+  const availableNav = NAV.filter((item) => canManage || !item.managerOnly)
+  const current = availableNav.find((n) => n.id === page) || availableNav[0]
   const set = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }))
-  const data = useMemo(() => applyFilters(rows, filters), [filters])
-  const active = Object.values(filters).reduce((n, v) => n + v.length, 0)
+  const data = useMemo(() => applyFilters(enrollmentRows, filters), [enrollmentRows, filters])
+  const dataNoEmployee = useMemo(() => applyFilters(enrollmentRows, { ...filters, employee: [] }), [enrollmentRows, filters])
+  const dataNoDepartment = useMemo(() => applyFilters(enrollmentRows, { ...filters, department: [] }), [enrollmentRows, filters])
+  const active = Object.values(filters).reduce((n, value) => n + (Array.isArray(value) ? value.length : value ? 1 : 0), 0)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page])
+
+  const handleRole = (nextRole) => {
+    setRole(nextRole)
+    if (nextRole === 'Employee') {
+      setFilters((f) => ({ ...f, employee: [EMPLOYEES[0]] }))
+      if (page === 'quality') setPage('overview')
+    } else {
+      setFilters((f) => ({ ...f, employee: [] }))
+    }
+  }
+
+  const syncNow = () => {
+    if (syncing) return
+    setSyncing(true)
+    window.setTimeout(() => {
+      setSyncing(false)
+      setLastSync('Just now')
+    }, 1100)
+  }
+
+  const markPaid = (pendingRows) => {
+    const keys = new Set(pendingRows.map((r) => `${r.dateKey}|${r.employee}|${r.folio}|${r.bonvoy}`))
+    setEnrollmentRows((currentRows) => currentRows.map((r) => keys.has(`${r.dateKey}|${r.employee}|${r.folio}|${r.bonvoy}`) ? { ...r, paid: 'Yes' } : r))
+  }
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          {/* Geometry, not a glyph — a text monogram gets clipped by the box. */}
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 18V7l7 7 7-7v11"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <span className="brand-text">
-            <span className="brand-name">MBV</span>
-            <span className="brand-sub">Enrollments</span>
-          </span>
+          <span className="brand-mark" aria-hidden="true">M</span>
+          <span className="brand-text"><span className="brand-name">Marriott</span><span className="brand-sub">Analytics</span></span>
         </div>
-        {NAV.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={`nav-item ${page === id ? 'active' : ''}`}
-            onClick={() => setPage(id)}
-          >
-            <Icon />
-            {label}
-          </button>
-        ))}
+
+        <div className="nav-label">Workspace</div>
+        <nav className="nav-list">
+          {availableNav.map(({ id, label, icon: Icon }) => (
+            <button key={id} className={`nav-item ${page === id ? 'active' : ''}`} onClick={() => setPage(id)}>
+              <Icon />{label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="pipeline-card">
+          <div className="pipeline-head"><span className="status-dot" /><span>Pipeline healthy</span></div>
+          <div className="pipeline-source"><IconDatabase /><div><strong>SharePoint</strong><small>via Microsoft Graph</small></div></div>
+          <div className="pipeline-time">Last sync · {lastSync}</div>
+        </div>
       </aside>
 
       <main className="main">
         <header className="page-head">
-          <h1 className="title">{current.title ?? current.label}</h1>
+          <div className="topbar">
+            <div><p className="eyebrow">Marriott Bonvoy enrollments</p><h1 className="title">{current.title ?? current.label}</h1></div>
+            <div className="head-actions">
+              <button className="action-button" onClick={syncNow} disabled={syncing}><IconSync className={syncing ? 'spin' : ''} />{syncing ? 'Syncing…' : 'Sync data'}</button>
+              {canManage && <button className="action-button" onClick={() => exportCsv(data)}><IconDownload />Excel</button>}
+              {canManage && <button className="action-button" onClick={() => window.print()}><IconDownload />PDF</button>}
+              <div className="user-control"><span className="avatar">AC</span><div><strong>Alyssa Chiu</strong><select value={role} onChange={(e) => handleRole(e.target.value)} aria-label="Access role"><option>Manager</option><option>Employee</option></select></div></div>
+            </div>
+          </div>
 
-          {/* One filter row scoping every page — never inside a chart card. */}
           <div className="filters">
             <Select label="Year" value={filters.year} options={YEARS} onChange={set('year')} />
-            <Select
-              label="Month"
-              value={filters.month}
-              options={MONTHS}
-              onChange={set('month')}
-            />
+            <Select label="Month" value={filters.month} options={MONTHS} onChange={set('month')} />
             <Select label="Week" value={filters.week} options={WEEKS} onChange={set('week')} />
-            <Select
-              label="Dept"
-              value={filters.department}
-              options={DEPARTMENTS}
-              onChange={set('department')}
-            />
-            <Select
-              label="Employee"
-              value={filters.employee}
-              options={EMPLOYEES}
-              onChange={set('employee')}
-            />
-            {active > 0 && (
-              <button className="filter-reset" onClick={() => setFilters(EMPTY)}>
-                Clear all
-              </button>
-            )}
+            <Select label="Department" value={filters.department} options={DEPARTMENTS} onChange={set('department')} />
+            <Select label="Employee" value={filters.employee} options={EMPLOYEES} onChange={set('employee')} />
+            <Select label="Method" value={filters.method} options={METHODS} onChange={set('method')} />
+            <Select label="Validity" value={filters.validity} options={VALIDITY} onChange={set('validity')} />
+            <div className="date-range"><span>Date range</span><input type="date" value={filters.dateStart} onChange={(e) => set('dateStart')(e.target.value)} aria-label="Start date" /><span>–</span><input type="date" value={filters.dateEnd} onChange={(e) => set('dateEnd')(e.target.value)} aria-label="End date" /></div>
+            {active > 0 && <button className="filter-reset" onClick={() => setFilters(canManage ? EMPTY : { ...EMPTY, employee: [EMPLOYEES[0]] })}>Clear all</button>}
           </div>
         </header>
 
-        {page === 'overview' && <Overview data={data} />}
-        {page === 'employee' && <Trends data={data} dimension="employee" />}
-        {page === 'department' && <Trends data={data} dimension="department" />}
-        {page === 'monthly' && <PeriodSummary data={data} period="month" />}
-        {page === 'weekly' && <PeriodSummary data={data} period="week" />}
-        {page === 'records' && <Records data={data} />}
+        <div className="page-content">
+          {page === 'overview' && <Overview data={data} lastSync={lastSync} />}
+          {page === 'employee' && <Trends data={dataNoEmployee} trendData={data} dimension="employee" />}
+          {page === 'department' && <Trends data={dataNoDepartment} trendData={data} dimension="department" />}
+          {page === 'monthly' && <PeriodSummary data={data} period="month" />}
+          {page === 'weekly' && <PeriodSummary data={data} period="week" />}
+          {page === 'records' && <Records data={data} />}
+          {page === 'incentives' && <Incentives data={data} onMarkPaid={markPaid} canManage={canManage} />}
+          {page === 'quality' && canManage && <Quality data={data} />}
+        </div>
       </main>
     </div>
   )

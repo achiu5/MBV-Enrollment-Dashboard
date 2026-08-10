@@ -32,7 +32,7 @@ export default function PeriodSummary({ data, period }) {
       } else {
         b.Invalid += 1
       }
-      if (r.paid === 'Pending') b.pending += r.incentive
+      if (r.valid && r.paid === 'Pending') b.pending += r.incentive
     }
     return [...map.values()].sort((a, b) => a.order - b.order)
   }, [data, period])

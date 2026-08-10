@@ -11,19 +11,19 @@ import { useEffect, useRef, useState } from 'react'
  * labels or a table view.
  */
 export const SERIES = [
-  '#6c5ce7',
-  '#eb6834',
-  '#1baf7a',
-  '#eda100',
-  '#e87ba4',
-  '#008300',
-  '#3f8fd6',
-  '#e34948',
+  '#a6192e',
+  '#2f5d7c',
+  '#d68b3c',
+  '#3d7f73',
+  '#7a5c88',
+  '#5d7c3e',
+  '#4c78a8',
+  '#bd4b4b',
 ]
 
-export const TEXT_1 = '#191430'
-export const TEXT_3 = '#5d5d81' // Dusty Grape
-export const BORDER = '#e2e6ee'
+export const TEXT_1 = '#211f1d'
+export const TEXT_3 = '#746f69'
+export const BORDER = '#e6e1dc'
 // De-emphasis mark: Pale Sky darkened enough to read as a fill, not a tint.
 export const NEUTRAL = '#9ca6c2'
 
@@ -35,7 +35,7 @@ export const NEUTRAL = '#9ca6c2'
  * Validated (light surface, ordinal): monotone lightness, adjacent ΔL clear,
  * light end 2.33:1 vs surface, hue spread 11°.
  */
-export const PURPLE_RAMP = ['#a99df2', '#6c5ce7', '#3b3355']
+export const PURPLE_RAMP = ['#d9919b', '#a6192e', '#5f101e']
 
 export const fmtNum = (n) => Number(n || 0).toLocaleString('en-US')
 export const fmtMoney = (n) =>
@@ -92,7 +92,12 @@ export function Empty({ children = 'No records match the current filters.' }) {
 
 export function StatusPill({ value }) {
   const key = String(value).toLowerCase()
-  return <span className={`pill ${key === 'yes' ? 'yes' : key === 'pending' ? 'pending' : 'no'}`}>{value}</span>
+  const tone = ['yes', 'paid', 'valid', 'connected'].includes(key)
+    ? 'yes'
+    : ['pending', 'medium', 'syncing'].includes(key)
+      ? 'pending'
+      : 'no'
+  return <span className={`pill ${tone}`}>{value}</span>
 }
 
 const Chevron = () => (
@@ -176,4 +181,3 @@ export function Select({ label, value, options, onChange }) {
     </div>
   )
 }
-
