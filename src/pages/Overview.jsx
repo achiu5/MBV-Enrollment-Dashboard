@@ -22,6 +22,8 @@ export default function Overview({ data, lastSync }) {
   const shown = topOnly ? ranked.slice(0, TOP_N) : ranked
   const trendKeys = shown.slice(0, MAX_HUES)
   const contextKeys = shown.slice(MAX_HUES)
+  const stableLegendKeys = ranked.slice(0, MAX_HUES)
+  const stableContextCount = Math.max(0, ranked.length - MAX_HUES)
   const trend = useMemo(
     () => monthlySeries(data, shown, (r) => r.employee, months),
     [data, shown.join('|'), months]
@@ -109,6 +111,8 @@ export default function Overview({ data, lastSync }) {
             data={trend}
             keys={trendKeys}
             contextKeys={contextKeys}
+            stableLegendKeys={stableLegendKeys}
+            stableContextCount={stableContextCount}
             height={280}
           />
         </Card>

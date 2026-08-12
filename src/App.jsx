@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select } from './components/ui.jsx'
 import {
   IconHome,
@@ -43,6 +43,60 @@ const NAV = [
 
 const EMPTY = {
   year: [], month: [], week: [], department: [], employee: [], method: [], validity: [], dateStart: '', dateEnd: '',
+}
+
+function RoleSwitcher({ value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const roles = ['Manager', 'Employee']
+
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = (event) => !ref.current?.contains(event.target) && setOpen(false)
+    const closeOnEscape = (event) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('mousedown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
+  return (
+    <div className="role-switcher" ref={ref}>
+      <button
+        type="button"
+        className="role-trigger"
+        aria-label="Access role"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{value}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </button>
+      {open && (
+        <div className="role-menu" role="listbox" aria-label="Choose access role">
+          {roles.map((role) => (
+            <button
+              key={role}
+              type="button"
+              className={`role-option ${value === role ? 'selected' : ''}`}
+              role="option"
+              aria-selected={value === role}
+              onClick={() => {
+                onChange(role)
+                setOpen(false)
+              }}
+            >
+              <span className="role-option-mark">{value === role ? '✓' : ''}</span>
+              {role}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 function exportCsv(data) {
@@ -137,7 +191,13 @@ export default function App() {
               <button className="action-button" onClick={syncNow} disabled={syncing}><IconSync className={syncing ? 'spin' : ''} />{syncing ? 'Syncing…' : 'Sync data'}</button>
               {canManage && <button className="action-button" onClick={() => exportCsv(data)}><IconDownload />Excel</button>}
               {canManage && <button className="action-button" onClick={() => window.print()}><IconDownload />PDF</button>}
-              <div className="user-control"><span className="avatar">AC</span><div><strong>Alyssa Chiu</strong><select value={role} onChange={(e) => handleRole(e.target.value)} aria-label="Access role"><option>Manager</option><option>Employee</option></select></div></div>
+              <div className="user-control">
+                <span className="avatar">AC</span>
+                <div className="user-identity">
+                  <strong>Alyssa Chiu</strong>
+                  <RoleSwitcher value={role} onChange={handleRole} />
+                </div>
+              </div>
             </div>
           </div>
 

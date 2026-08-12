@@ -90,13 +90,31 @@ const tip = {
  * 9th). `contextKeys` are drawn behind in neutral, so a large selection stays
  * fully visible without inventing colors nobody can tell apart.
  */
-export function TrendLines({ data, keys, contextKeys = [], height = 260 }) {
+export function TrendLines({
+  data,
+  keys,
+  contextKeys = [],
+  stableLegendKeys = keys,
+  stableContextCount = contextKeys.length,
+  height = 260,
+}) {
   // A single period has no segment to stroke, so the point itself must show.
   const onePoint = data.length < 2
+  // Render every possible legend slot in both states. Inactive slots remain
+  // invisible but keep their space, so wrapping—and therefore both axes—never
+  // shifts when the user toggles Top 5.
   const items = [
-    ...keys.map((k, i) => ({ label: k, color: SERIES[i % SERIES.length] })),
-    ...(contextKeys.length
-      ? [{ label: `Others (${contextKeys.length})`, color: NEUTRAL }]
+    ...stableLegendKeys.map((k, i) => ({
+      label: k,
+      color: SERIES[i % SERIES.length],
+      hidden: !keys.includes(k),
+    })),
+    ...(stableContextCount
+      ? [{
+          label: `Others (${stableContextCount})`,
+          color: NEUTRAL,
+          hidden: contextKeys.length === 0,
+        }]
       : []),
   ]
   return (

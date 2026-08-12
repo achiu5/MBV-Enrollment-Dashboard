@@ -76,7 +76,11 @@ export function ChartLegend({ items }) {
   return (
     <div className="chart-legend">
       {items.map((it) => (
-        <span className="chart-legend-item" key={it.label}>
+        <span
+          className={`chart-legend-item ${it.hidden ? 'chart-legend-placeholder' : ''}`}
+          key={it.label}
+          aria-hidden={it.hidden || undefined}
+        >
           <span className="chart-legend-dot" style={{ background: it.color }} />
           {it.label}
         </span>

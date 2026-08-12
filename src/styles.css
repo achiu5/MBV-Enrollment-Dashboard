@@ -274,16 +274,27 @@ select {
 .user-control {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-left: 7px;
-  margin-left: 3px;
+  gap: 9px;
+  min-width: 132px;
+  padding-left: 10px;
+  margin-left: 5px;
   border-left: 1px solid var(--border);
 }
 
-.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ede8e2; color: var(--accent-ink); font-size: 11px; font-weight: 750; }
-.user-control > div { display: flex; flex-direction: column; line-height: 1.1; }
-.user-control strong { font-size: 11.5px; color: var(--text-1); }
-.user-control select { border: 0; padding: 1px 14px 1px 0; background: transparent; color: var(--text-3); font-size: 10.5px; cursor: pointer; }
+.avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #ede8e2; color: var(--accent-ink); font-size: 11px; font-weight: 750; }
+.user-identity { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.1; }
+.user-identity > strong { color: var(--text-1); font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+.role-switcher { position: relative; margin-top: 2px; }
+.role-trigger { display: inline-flex; align-items: center; gap: 4px; min-width: 0; border: 0; padding: 0; background: transparent; color: var(--text-3); font-size: 10.5px; line-height: 1.2; cursor: pointer; }
+.role-trigger:hover { color: var(--text-1); }
+.role-trigger svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+.role-trigger[aria-expanded='true'] svg { transform: rotate(180deg); }
+.role-menu { position: absolute; z-index: 80; top: calc(100% + 8px); right: 0; width: 126px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: 0 12px 30px rgba(35, 30, 26, .16); }
+.role-option { display: flex; align-items: center; gap: 5px; width: 100%; border: 0; border-radius: 5px; padding: 7px 8px; background: transparent; color: var(--text-2); font-size: 11.5px; text-align: left; cursor: pointer; }
+.role-option:hover { background: var(--canvas); color: var(--text-1); }
+.role-option.selected { background: var(--accent-wash); color: var(--accent-ink); font-weight: 650; }
+.role-option-mark { width: 12px; color: var(--accent); font-size: 11px; font-weight: 800; }
 
 .page-content { padding-top: var(--gap); }
 
@@ -614,6 +625,11 @@ select {
   gap: 6px;
 }
 
+.chart-legend-placeholder {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .chart-legend-dot {
   width: 8px;
   height: 8px;
@@ -680,6 +696,12 @@ select {
 
 .grid-wide {
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+/* Keep the comparison row dimensionally stable when the trend legend changes
+   between five series and the complete employee/department set. */
+.trend-comparison > .card {
+  height: 420px;
 }
 
 /* ---------- Compact part-to-whole donut ---------- */
@@ -985,6 +1007,7 @@ tfoot td {
   .user-control { margin-left: auto; }
   .date-range { width: 100%; }
   .date-range input { flex: 1; }
+  .trend-comparison > .card { height: 460px; }
   .stats,
   .grid-2,
   .metric-row-3 {
